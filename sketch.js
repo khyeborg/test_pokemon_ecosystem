@@ -192,6 +192,7 @@ function updateCounter() {
 }
 
 function setup() {
+    frameRate(30); // Keep Pokémon movement at a consistent speed.
 	var canvas = createCanvas(canvasWidth, canvasHeight);
     canvas.parent('sketch-holder');
     

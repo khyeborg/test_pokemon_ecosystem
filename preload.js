@@ -6,7 +6,7 @@ var pokemonImageFailures = [];
 var pokemonImageCompleted = 0;
 var pokemonImageActive = 0;
 var pokemonImageNext = 0;
-var POKEMON_IMAGE_CONCURRENCY = 6;
+var POKEMON_IMAGE_CONCURRENCY = 10;
 var POKEMON_IMAGE_RETRIES = 5;
 var pokemonImageQueueStarted = false;
 
