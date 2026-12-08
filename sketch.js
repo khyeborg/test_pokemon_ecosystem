@@ -187,7 +187,7 @@ function updateCounter() {
     // use the counter to set the style on the '#progress_bar' div
     var progress_bar = select('#progress_bar');
     if (progress_bar) {
-        progress_bar.style('width', int(counter / 3711 * 100) + "%");
+        progress_bar.style('width', int(counter / Math.max(1, pokemonImageQueue.length) * 100) + "%");
     }
 }
 

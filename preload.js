@@ -1,13 +1,14 @@
-// Queue image downloads rather than starting thousands simultaneously.
-// Each placeholder remains the same p5.Image object used by the existing arrays.
+// Queue image requests to avoid sending thousands at once.
+// Keep p5.Image placeholders so existing Pokemon animation arrays still work.
 var pokemonImageQueue = [];
 var pokemonImagesLoaded = false;
 var pokemonImageFailures = [];
 var pokemonImageCompleted = 0;
 var pokemonImageActive = 0;
 var pokemonImageNext = 0;
-var POKEMON_IMAGE_CONCURRENCY = 8;
+var POKEMON_IMAGE_CONCURRENCY = 6;
 var POKEMON_IMAGE_RETRIES = 5;
+var pokemonImageQueueStarted = false;
 
 function queuePokemonImage(path, onSuccess) {
     var placeholder = createImage(1, 1);
@@ -16,54 +17,56 @@ function queuePokemonImage(path, onSuccess) {
 }
 
 function startPokemonImageQueue() {
-    if (pokemonImageQueue.length === 0) { pokemonImagesLoaded = true; return; }
+    if (pokemonImageQueueStarted) return;
+    pokemonImageQueueStarted = true;
     pumpPokemonImageQueue();
 }
 
 function pumpPokemonImageQueue() {
     while (pokemonImageActive < POKEMON_IMAGE_CONCURRENCY && pokemonImageNext < pokemonImageQueue.length) {
         var task = pokemonImageQueue[pokemonImageNext++];
+        pokemonImageActive++;
         downloadPokemonImage(task);
     }
-    if (pokemonImageCompleted === pokemonImageQueue.length) {
+    if (pokemonImageCompleted === pokemonImageQueue.length && pokemonImageActive === 0) {
         pokemonImagesLoaded = true;
-        if (pokemonImageFailures.length) {
-            console.error('Images that could not be loaded:', pokemonImageFailures);
-        }
+        if (pokemonImageFailures.length) console.error('Images that could not be loaded:', pokemonImageFailures);
     }
 }
 
 function downloadPokemonImage(task) {
-    pokemonImageActive++;
-    retryPokemonImage(task);
-}
-
-// A retry retains its original concurrency slot while waiting.
-function retryPokemonImage(task) {
     var source = new Image();
     source.onload = function() {
-        var target = task.image;
-        target.resize(source.naturalWidth, source.naturalHeight);
-        target.drawingContext.clearRect(0, 0, target.width, target.height);
-        target.drawingContext.drawImage(source, 0, 0);
-        if (task.callback) task.callback();
-        pokemonImageActive--;
-        pokemonImageCompleted++;
-        pumpPokemonImageQueue();
+        try {
+            var target = task.image;
+            target.resize(source.naturalWidth, source.naturalHeight);
+            target.drawingContext.clearRect(0, 0, target.width, target.height);
+            target.drawingContext.drawImage(source, 0, 0);
+            if (task.callback) task.callback();
+            finishPokemonImage(task, true);
+        } catch (error) {
+            console.error('Image decode/draw failed:', task.path, error);
+            finishPokemonImage(task, false);
+        }
     };
     source.onerror = function() {
         task.tries++;
         if (task.tries <= POKEMON_IMAGE_RETRIES) {
-            var delay = Math.min(30000, 1000 * Math.pow(2, task.tries - 1)) + Math.random() * 1000;
-            setTimeout(function() { retryPokemonImage(task); }, delay);
+            // Retain this request's concurrency slot while waiting to retry.
+            var delay = Math.min(30000, 1500 * Math.pow(2, task.tries - 1)) + Math.random() * 1000;
+            setTimeout(function() { downloadPokemonImage(task); }, delay);
         } else {
-            pokemonImageActive--;
-            pokemonImageFailures.push(task.path);
-            pokemonImageCompleted++;
+            finishPokemonImage(task, false);
         }
-        pumpPokemonImageQueue();
     };
     source.src = task.path;
+}
+
+function finishPokemonImage(task, success) {
+    if (!success) pokemonImageFailures.push(task.path);
+    pokemonImageActive--;
+    pokemonImageCompleted++;
+    pumpPokemonImageQueue();
 }
 
 var buildyourownFont, ecosystemFont, randomizedFont, lanturnFont, kingdomFont, mainmenuFont;
