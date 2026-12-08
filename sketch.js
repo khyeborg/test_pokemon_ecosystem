@@ -192,7 +192,7 @@ function updateCounter() {
 }
 
 function setup() {
-    frameRate(15); // Requested simulation speed.
+    frameRate(25); // Requested simulation speed.
 	var canvas = createCanvas(canvasWidth, canvasHeight);
     canvas.parent('sketch-holder');
     
