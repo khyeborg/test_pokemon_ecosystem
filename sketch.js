@@ -186,11 +186,12 @@ function updateCounter() {
 
     // use the counter to set the style on the '#progress_bar' div
     var progress_bar = select('#progress_bar');
-    progress_bar.style('width', int(counter / 3711 * 100) + "%");
+    if (progress_bar) {
+        progress_bar.style('width', int(counter / 3711 * 100) + "%");
+    }
 }
 
 function setup() {
-    startPokemonImageQueue();
 	var canvas = createCanvas(canvasWidth, canvasHeight);
     canvas.parent('sketch-holder');
     
@@ -241,6 +242,7 @@ function setup() {
 	box7 = new Box(40,              r7,  g7,  b7,  750,     875,      shellderRight,   shellder,  shellderEvolveTimeLower,  shellderEvolveTimeUpper,  shellderSound);
 	box8 = new Box(34,              r8,  g8,  b8,  875,     1000,     tynamoRight,     tynamo,    tynamoEvolveTimeLower,    tynamoEvolveTimeUpper,    tynamoSound);
 	boxes.push(box1); boxes.push(box2); boxes.push(box3); boxes.push(box4); boxes.push(box5); boxes.push(box6); boxes.push(box7); boxes.push(box8);
+    startPokemonImageQueue();
 }
 
 function draw() {
