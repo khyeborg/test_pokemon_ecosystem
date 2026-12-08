@@ -192,7 +192,7 @@ function updateCounter() {
 }
 
 function setup() {
-    frameRate(30); // Keep Pokémon movement at a consistent speed.
+    frameRate(15); // Requested simulation speed.
 	var canvas = createCanvas(canvasWidth, canvasHeight);
     canvas.parent('sketch-holder');
     
@@ -243,19 +243,29 @@ function setup() {
 	box7 = new Box(40,              r7,  g7,  b7,  750,     875,      shellderRight,   shellder,  shellderEvolveTimeLower,  shellderEvolveTimeUpper,  shellderSound);
 	box8 = new Box(34,              r8,  g8,  b8,  875,     1000,     tynamoRight,     tynamo,    tynamoEvolveTimeLower,    tynamoEvolveTimeUpper,    tynamoSound);
 	boxes.push(box1); boxes.push(box2); boxes.push(box3); boxes.push(box4); boxes.push(box5); boxes.push(box6); boxes.push(box7); boxes.push(box8);
+    // p5 removes #p5_loading when its built-in preload completes.
+    // Recreate the ORIGINAL loading screen while our queued sprites download.
+    var originalLoader = document.getElementById('p5_loading');
+    if (!originalLoader) {
+        originalLoader = document.createElement('div');
+        originalLoader.id = 'p5_loading';
+        originalLoader.className = 'loadingclass';
+        originalLoader.innerHTML = '<h1>ONE MOMENT PLEASE...</h1>' +
+            '<div id="progress_bar"><img id="pokeball" src="cutegif.gif" width="75" height="70"><h2>LOADING...</h2></div>';
+        document.getElementById('sketch-holder').parentNode.insertBefore(originalLoader, document.getElementById('sketch-holder'));
+    }
+    canvas.elt.style.display = 'none';
     startPokemonImageQueue();
 }
 
 function draw() {
     if (!pokemonImagesLoaded) {
-        background(228);
-        fill(20);
-        noStroke();
-        textAlign(CENTER, CENTER);
-        textSize(20);
-        text("Loading Pokémon images: " + pokemonImageCompleted + " / " + pokemonImageQueue.length, width / 2, height / 2);
-        return;
+        return; // The original HTML loading screen remains visible.
     }
+    var loadingOverlay = document.getElementById('p5_loading');
+    if (loadingOverlay) loadingOverlay.style.display = 'none';
+    var canvasElement = document.querySelector('#sketch-holder canvas');
+    if (canvasElement) canvasElement.style.display = '';
     if (pokemonImageFailures.length) {
         background(228);
         fill(20);

@@ -66,6 +66,8 @@ function finishPokemonImage(task, success) {
     if (!success) pokemonImageFailures.push(task.path);
     pokemonImageActive--;
     pokemonImageCompleted++;
+    var bar = document.getElementById('progress_bar');
+    if (bar) bar.style.width = Math.min(100, Math.round(100 * pokemonImageCompleted / Math.max(1, pokemonImageQueue.length))) + '%';
     pumpPokemonImageQueue();
 }
 
